@@ -14,13 +14,17 @@
   --accent-border: rgba(255, 180, 123, 0.22);
 
   /* 카드 및 표면 색상 */
-  --card-bg: rgba(20, 15, 14, 0.78); /* 짙은 갈색/검정에 가까운 카드 배경 */
+  --card-bg: rgba(20, 15, 14, 0.82); /* 짙은 갈색/검정에 가까운 카드 배경 */
   --box-bg: rgba(255, 255, 255, 0.025); /* 소개/이야기 박스 내부 미세 배경 */
 
   /* 글자 색상: 순백색 대신 살짝 노란빛이 도는 따뜻한 미백색 */
   --text-main: #f7efe4;        /* 기본 본문 미백색 */
   --text-muted: #cbbda9;       /* 보조 텍스트(아티스트, 라벨 등) */
   --text-dim: rgba(247, 239, 228, 0.72); /* 차분한 새벽 느낌의 타이틀용 투명도 */
+
+  /* 폰트 변수 */
+  --font-display: "Gowun Batang", Georgia, "Noto Serif KR", serif;
+  --font-body: "Gowun Dodum", "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
 
   /* 모서리 둥글기 및 전환 속도 */
   --radius-card: 28px;         /* 카드의 둥근 정도 */
@@ -29,7 +33,7 @@
 }
 
 /* =========================================================
-   2. 기본 초기화 및 페이지 진입 애니메이션
+   2. 기본 초기화 및 페이지 진입 / 눈 내림 애니메이션
    ========================================================= */
 * {
   box-sizing: border-box;
@@ -49,11 +53,22 @@
   }
 }
 
+/* 배경에 아주 잔잔하게 눈이 내리는 애니메이션 */
+@keyframes gentleSnow {
+  0% {
+    background-position: 0px 0px, 0px 0px, 0px 0px, 0px 0px;
+  }
+  100% {
+    background-position: 60px 520px, -45px 460px, 35px 380px, -25px 300px;
+  }
+}
+
 html {
   scroll-behavior: smooth;
 }
 
 body {
+  position: relative;
   min-height: 100vh;
   background-color: var(--bg-base);
   /* 위(차가운 새벽)에서 아래(따뜻한 조명)로 이어지는 그라데이션 */
@@ -62,23 +77,27 @@ body {
     radial-gradient(circle at 50% 88%, rgba(255, 180, 123, 0.14), transparent 55%),
     linear-gradient(180deg, var(--bg-dawn-top) 0%, #16151d 52%, var(--bg-warm-bottom) 100%);
   color: var(--text-main);
-  /* 얇고 정제된 sans-serif / serif 계열 폰트 조합 */
-  font-family: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", Georgia, serif;
-  line-height: 1.7;
-  /* 미세한 opacity 및 잔잔한 분위기 */
+  font-family: var(--font-body);
+  line-height: 1.75;
   -webkit-font-smoothing: antialiased;
   animation: warmFadeIn 1.1s ease-out both;
 }
 
-/* 고요한 공기 속 은은한 블러/투명도 레이어 느낌을 주는 배경 오버레이 */
-body::before {
+/* 아주 살짝 내리는 잔잔한 눈송이 레이어 */
+body::after {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
-  background: rgba(10, 12, 18, 0.18);
-  backdrop-filter: blur(2px);
-  z-index: -1;
+  z-index: 1;
+  opacity: 0.55;
+  background-image:
+    radial-gradient(circle 2.4px at 18% 24%, rgba(255, 250, 244, 0.95) 0%, rgba(255, 250, 244, 0) 75%),
+    radial-gradient(circle 2px at 72% 16%, rgba(255, 236, 214, 0.9) 0%, rgba(255, 236, 214, 0) 75%),
+    radial-gradient(circle 1.8px at 44% 68%, rgba(255, 250, 244, 0.85) 0%, rgba(255, 250, 244, 0) 75%),
+    radial-gradient(circle 2.2px at 86% 54%, rgba(255, 242, 224, 0.85) 0%, rgba(255, 242, 224, 0) 75%);
+  background-size: 260px 260px, 310px 310px, 220px 220px, 280px 280px;
+  animation: gentleSnow 22s linear infinite;
 }
 
 /* =========================================================
@@ -86,6 +105,8 @@ body::before {
    - 화면 전체 높이를 채우고 세 카드를 수직·중앙 정렬
    ========================================================= */
 .container {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -104,22 +125,30 @@ body::before {
   text-align: center;
   max-width: 640px;
   padding-bottom: 18px;
-  /* 은은한 주황빛 구분선 */
   border-bottom: 1px solid var(--accent-border);
 }
 
 .page-header h1 {
-  font-weight: 300; /* 낮은 font-weight로 차분하고 정제된 느낌 */
+  font-family: var(--font-display);
+  font-weight: 400;
   font-size: clamp(1.9rem, 4vw, 2.75rem);
   letter-spacing: 0.06em;
   color: var(--text-main);
-  /* 새벽의 차분한 분위기를 위해 opacity를 약간 낮춤 */
-  opacity: 0.84;
+  opacity: 0.9;
+}
+
+/* PLAYLIST 단어만 조금 더 두껍고 살짝 크게 강조 */
+.page-header .title-highlight {
+  font-weight: 700;
+  font-size: 1.08em;
+  letter-spacing: 0.08em;
+  color: #fff6ea;
 }
 
 .subtitle {
   margin-top: 10px;
-  font-weight: 300;
+  font-family: var(--font-body);
+  font-weight: 400;
   font-size: 0.98rem;
   letter-spacing: 0.08em;
   color: var(--text-muted);
@@ -134,7 +163,7 @@ body::before {
   flex-direction: column;
   align-items: center;
   width: 100%;
-  gap: 32px; /* 섹션 간 간격 */
+  gap: 32px;
 }
 
 .song-section {
@@ -146,21 +175,18 @@ body::before {
 .card {
   width: 100%;
   background-color: var(--card-bg);
-  padding: 32px; /* 넉넉한 안쪽 여백 */
-  border-radius: var(--radius-card); /* 크게 둥근 모서리 */
+  padding: 32px;
+  border-radius: var(--radius-card);
   border: 1px solid rgba(255, 180, 123, 0.14);
 
-  /* 노을 빛/조명이 넓게 번지도록 blur는 낮게(12px), spread는 넓게(6px~10px) 설정 + 안쪽(inset) 그림자 */
   box-shadow:
     0 14px 12px 6px rgba(0, 0, 0, 0.35),
     0 4px 10px 8px var(--accent-soft),
     inset 0 1px 14px 2px rgba(255, 180, 123, 0.09);
 
-  /* 차분하고 부드러운 호버 반응(0.3s ~ 0.5s) */
   transition: transform var(--transition-smooth), box-shadow var(--transition-smooth), border-color var(--transition-smooth);
 }
 
-/* 카드에 마우스를 올렸을 때 미세하게 커지고 주황 조명이 강조됨 */
 .card:hover {
   transform: scale(1.02);
   border-color: rgba(255, 180, 123, 0.45);
@@ -199,43 +225,46 @@ body::before {
 }
 
 .song-artist {
-  font-weight: 300;
-  font-size: 0.92rem;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 0.94rem;
   letter-spacing: 0.12em;
-  color: var(--accent-warm); /* 아티스트명에 주조색 포인트 */
+  color: var(--accent-warm);
 }
 
 .song-title {
-  font-weight: 300; /* 낮은 font-weight로 크게 배치 */
+  font-family: var(--font-display);
+  font-weight: 700;
   font-size: clamp(1.5rem, 3vw, 2.05rem);
   line-height: 1.25;
   letter-spacing: 0.03em;
   color: var(--text-main);
   padding-bottom: 12px;
-  border-bottom: 1px solid rgba(255, 180, 123, 0.18); /* 은은한 주황 구분선 */
+  border-bottom: 1px solid rgba(255, 180, 123, 0.18);
 }
 
 /* 간단한 소개 / 노래에 대한 이야기 박스 */
 .intro-box,
 .story-box {
   background-color: var(--box-bg);
-  border-left: 2px solid var(--accent-warm); /* 왼쪽 주황 포인트 라인 */
+  border-left: 2px solid var(--accent-warm);
   border-radius: 4px var(--radius-box) var(--radius-box) 4px;
   padding: 16px 20px;
 }
 
 .label {
   display: block;
-  font-size: 0.8rem;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
   font-weight: 400;
   letter-spacing: 0.1em;
   color: var(--accent-warm);
   margin-bottom: 6px;
 }
 
-/* 본문(p): 가벼운 굵기(300~400)와 여유로운 자간(letter-spacing) */
 .card-content p {
-  font-weight: 300;
+  font-family: var(--font-body);
+  font-weight: 400;
   font-size: 0.98rem;
   letter-spacing: 0.04em;
   color: var(--text-main);
@@ -250,6 +279,7 @@ body::before {
   border: 1px solid rgba(255, 180, 123, 0.45);
   color: var(--accent-warm);
   text-decoration: none;
+  font-family: var(--font-body);
   font-size: 0.92rem;
   font-weight: 400;
   letter-spacing: 0.05em;
@@ -265,27 +295,3 @@ body::before {
 /* =========================================================
    6. 푸터 영역 (최소화 구성)
    ========================================================= */
-.page-footer {
-  margin-top: auto;
-  padding-top: 12px;
-  text-align: center;
-  font-size: 0.85rem;
-  font-weight: 300;
-  letter-spacing: 0.06em;
-  color: var(--text-dim);
-}
-
-/* =========================================================
-   7. 반응형 조정 (작은 화면 대응)
-   ========================================================= */
-@media (max-width: 600px) {
-  .container {
-    padding: 44px 16px 40px;
-    gap: 28px;
-  }
-
-  .card {
-    padding: 22px;
-    border-radius: 22px;
-  }
-}
